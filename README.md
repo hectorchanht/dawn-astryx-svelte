@@ -25,21 +25,27 @@ custom properties (`--color-text-primary`, `--color-accent`,
 `@scope ([data-astryx-theme="neutral"])`, with dark/light handled by the CSS
 `light-dark()` function driven by `color-scheme` (set from a `data-theme`
 attribute, `prefers-color-scheme` fallback). It is plain CSS — no React, no
-StyleX runtime. **This is the single token source for both fleets**
-(ONE FUNCTION ONE PATH): this package does not fork, rename, or hand-copy a
-single token value.
+StyleX runtime. **This vocabulary is the single token source for both
+fleets** (ONE FUNCTION ONE PATH), packaged for Dawn as
+`@dawn-studio/astryx-theme`: this package does not fork, rename, or
+hand-copy a single token value.
 
 One wrinkle: `theme-neutral` declares `react` / `@astryxdesign/core` peer
 dependencies (for its JS entry), and npm auto-installs peers — a bare
 `npm i @astryxdesign/theme-neutral` drags React + StyleX (12 packages) into a
-Svelte app's tree. So the theme package is a **devDependency here**: the build
-(`scripts/build-themes.mjs`) generates the shipped CSS from the installed
-artifact —
+Svelte app's tree. So no Dawn package installs it directly. Since 0.1.1 the
+themes come from **`@dawn-studio/astryx-theme`** — the Dawn fleet's single
+token source (a standalone, stack-neutral CSS package that is the fleet's
+only intake point for `theme-neutral`, and the home of the canonical Dawn
+override layer). It is a **devDependency here**: the build
+(`scripts/build-themes.mjs`) copies its built CSS onward —
 
 - `dist/themes/neutral.css` — the upstream theme CSS, verbatim (MIT, see
   NOTICE), importable straight from this package;
-- `dist/themes/dawn.css` — the same file with the scope retargeted to
-  `data-astryx-theme="dawn"` plus one appended Dawn override block (below).
+- `dist/themes/dawn.css` — the Dawn theme: neutral with the scope retargeted
+  to `data-astryx-theme="dawn"` plus the Dawn override layer (below), built
+  by `@dawn-studio/astryx-theme`. This package keeps no override copy of
+  its own.
 
 Consumers never install the React peer chain.
 
@@ -75,18 +81,17 @@ Enter that confirms a CJK candidate never submits).
 
 ### Dawn theme (the §8 slot)
 
-`dist/themes/dawn.css` = neutral theme + Dawn overrides, appended as one
-`@scope` block so every value stays traceable:
+`dist/themes/dawn.css` = the `@dawn-studio/astryx-theme` build of neutral +
+the Dawn override layer, appended as one `@scope` block so every value
+stays traceable. The overrides live in that package's
+`src/dawn-overrides.css` — the single source; do not restate them here.
 
-- **One accent (§8 Icon + Accent language):** Dawn teal mapped into
-  `--color-accent` / `--color-on-accent` / `--color-text-accent` /
-  `--color-icon-accent` / `--color-accent-muted`, with separate light/dark
-  values chosen for ≥4.5:1 where the token is used as text.
-- **No Pure White:** neutral's light-mode `#ffffff` surfaces
-  (`--color-background-surface` / `-card` / `-popover`) become warm cream
-  `#fbf8f1`.
-- **Fonts:** Figtree kept first, CJK fallbacks added
-  ("Noto Sans TC", "PingFang TC", "Microsoft JhengHei").
+- **One accent (§8 Icon + Accent language):** Dawn teal mapped into the
+  accent token family, contrast-verified ≥4.5:1 where the token carries
+  text (tests in `@dawn-studio/astryx-theme`).
+- **No Pure White:** neutral's light-mode `#ffffff` surfaces become warm
+  cream `#fbf8f1`.
+- **Fonts:** Figtree kept first, CJK fallbacks added.
 - **Default Dark** is a usage rule, not a CSS trick: `<Theme mode="dark">` is
   the default; apps render dark first.
 

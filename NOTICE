@@ -3,8 +3,9 @@ Copyright Dawn Studio
 
 This package implements Meta's Astryx design system for Svelte 5.
 
-The theme CSS files shipped under dist/themes/ are derived from the published
-@astryxdesign/theme-neutral package (version 0.7.17), part of Astryx
+The theme CSS files shipped under dist/themes/ come from
+@dawn-studio/astryx-theme (Dawn Studio), which derives them from the
+published @astryxdesign/theme-neutral package (version 0.7.17), part of Astryx
 (https://github.com/meta/astryx), licensed under the MIT License:
 
   Copyright (c) Meta Platforms, Inc. and affiliates.
