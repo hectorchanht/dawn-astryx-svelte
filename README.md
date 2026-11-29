@@ -133,6 +133,34 @@ a disabled link renders a disabled `<button>`; `target`/`rel` forwarded.
 Still pending: Popover, MultiSelector/ComplexSelector, Spinner (standalone),
 and the async-action props (`changeAction`/`clickAction`) across fields.
 
+## Patch 0.2.1 — native-attribute forwarding
+
+Every form component now forwards the standard native attributes for its
+underlying element, so real fields no longer need to drop back to raw HTML:
+
+- **TextInput** — `inputmode`, `pattern`, `maxlength`, `minlength`,
+  `autocapitalize`, `enterkeyhint`, `hasSpellCheck`, `hasAutoFocus`,
+  `onblur`/`onfocus` (the sign-in-code set: numeric keyboard + hard cap +
+  `autocomplete="one-time-code"` now works end to end).
+- **TextArea** — `inputmode`, `autocapitalize`, `enterkeyhint`, `minlength`,
+  `hasAutoFocus`, `onblur`/`onfocus`/`onpaste`.
+- **Selector** — `form` (lands on the hidden value input), `onblur`/`onfocus`
+  on the trigger.
+- **CheckboxInput** — `value` (submitted form value), `form`,
+  `onblur`/`onfocus`.
+- **RadioList** — `form` + `onblur`/`onfocus` on every radio.
+- **Switch** — `value`, `form`, `isRequired` -> `required`,
+  `onblur`/`onfocus`.
+- **Button** — link mode now spreads `...rest` onto the `<a>` too (was
+  silently dropped when `href` was set).
+
+Plus, on every component above, any other native attribute (`data-*`,
+`aria-label`, `id`, `title`, …) flows through a `...rest` spread onto the
+underlying element; attributes the component manages itself are excluded
+from the spread so they can never be clobbered. Additive only — no prop
+renames or removals. Proven in real Chromium: attributes land, and
+`maxlength` actually caps typed input.
+
 ## Usage
 
 ```svelte

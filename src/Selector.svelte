@@ -13,12 +13,20 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLButtonAttributes } from 'svelte/elements';
+
   // Astryx Selector (spec: Selector.doc.mjs + SelectorOption.doc.mjs).
   // WAI-ARIA combobox: button trigger (aria-haspopup=listbox), listbox
   // popup, ArrowUp/Down + Home/End + Enter/Space + Esc, hasSearch filter
   // with polite live-region result announcements. value/onChange ->
   // bind:value (string | null) + onchange callback (house precedent).
   // Not ported: renderOption/renderValue custom renderers, changeAction.
+  // Native forwarding (0.2.1): the trigger is a real <button>, so form
+  // ownership lands on the hidden value input (the element that actually
+  // submits), onfocus/onblur (spec: onFocus) forward to the trigger, and
+  // any other button attribute flows through `...rest` onto the trigger.
+  // Component-managed attributes (type, class, role, the aria-* combobox
+  // wiring, disabled, onclick, onkeydown) are excluded from rest.
   let {
     label,
     options,
@@ -38,8 +46,12 @@
     emptySearchText = 'No results found',
     isDefaultOpen = false,
     name,
+    form,
     onchange,
+    onblur,
+    onfocus,
     class: className = '',
+    ...rest
   }: {
     label: string;
     options: SelectorOption[];
@@ -59,9 +71,18 @@
     emptySearchText?: string;
     isDefaultOpen?: boolean;
     name?: string;
+    form?: string;
     onchange?: (value: string | null) => void;
+    onblur?: (e: FocusEvent) => void;
+    onfocus?: (e: FocusEvent) => void;
     class?: string;
-  } = $props();
+  } & Omit<
+    HTMLButtonAttributes,
+    | 'type' | 'class' | 'role' | 'disabled' | 'onclick' | 'onkeydown'
+    | 'onblur' | 'onfocus' | 'aria-haspopup' | 'aria-expanded' | 'aria-controls'
+    | 'aria-labelledby' | 'aria-activedescendant' | 'aria-required'
+    | 'aria-readonly' | 'aria-invalid' | 'aria-describedby'
+  > = $props();
 
   const uid = $props.id();
   const labelId = `${uid}-label`;
@@ -148,6 +169,7 @@
   </span>
   <div class="ax-selector__wrap">
     <button
+      {...rest}
       type="button"
       bind:this={triggerEl}
       class="ax-selector__trigger"
@@ -165,6 +187,8 @@
       disabled={isDisabled}
       onclick={() => (open ? closePopup(false) : openPopup())}
       onkeydown={onTriggerKeydown}
+      {onblur}
+      {onfocus}
     >
       <span class="ax-selector__value" class:ax-selector__value--placeholder={!selected}>
         {selected ? selected.label : placeholder}
@@ -181,7 +205,7 @@
       {/if}
       <span class="ax-selector__chevron" aria-hidden="true">▾</span>
     </button>
-    {#if name}<input type="hidden" {name} value={value ?? ''} />{/if}
+    {#if name}<input type="hidden" {name} {form} value={value ?? ''} />{/if}
     {#if open}
       <div class="ax-selector__popup">
         {#if hasSearch}

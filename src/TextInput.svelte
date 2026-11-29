@@ -1,8 +1,16 @@
 <script lang="ts">
+  import type { HTMLInputAttributes } from 'svelte/elements';
+
   // Astryx TextInput (spec: TextInput.doc.mjs in @astryxdesign/core).
   // The label is ALWAYS rendered (spec) — isLabelHidden only hides it
   // visually. Enter handling is IME-safe: an Enter that confirms a CJK
   // composition candidate (isComposing / keyCode 229) never fires onEnter.
+  // Native forwarding (0.2.1): the standard <input> attributes a real field
+  // needs (inputmode, pattern, maxlength, …) are named props, and any other
+  // input attribute (data-*, aria-label, title, …) flows through `...rest`
+  // onto the <input>. Attributes the component manages itself (value, id,
+  // class, oninput/onkeydown, aria-describedby/aria-invalid) are excluded
+  // from rest so the spread can never clobber them.
   let {
     label,
     value = $bindable(''),
@@ -15,12 +23,23 @@
     isRequired = false,
     isOptional = false,
     hasClear = false,
+    hasSpellCheck = true,
+    hasAutoFocus = false,
     type = 'text',
     name,
     autocomplete,
+    autocapitalize,
+    inputmode,
+    pattern,
+    maxlength,
+    minlength,
+    enterkeyhint,
     onEnter,
     onchange,
+    onblur,
+    onfocus,
     class: className = '',
+    ...rest
   }: {
     label: string;
     value?: string;
@@ -33,13 +52,30 @@
     isRequired?: boolean;
     isOptional?: boolean;
     hasClear?: boolean;
+    hasSpellCheck?: boolean;
+    hasAutoFocus?: boolean;
     type?: string;
     name?: string;
     autocomplete?: string;
+    autocapitalize?: HTMLInputAttributes['autocapitalize'];
+    inputmode?: HTMLInputAttributes['inputmode'];
+    pattern?: string;
+    maxlength?: number;
+    minlength?: number;
+    enterkeyhint?: HTMLInputAttributes['enterkeyhint'];
     onEnter?: () => void;
     onchange?: (value: string) => void;
+    onblur?: (e: FocusEvent) => void;
+    onfocus?: (e: FocusEvent) => void;
     class?: string;
-  } = $props();
+  } & Omit<
+    HTMLInputAttributes,
+    | 'value' | 'id' | 'class' | 'type' | 'name' | 'autocomplete' | 'autocapitalize'
+    | 'inputmode' | 'pattern' | 'maxlength' | 'minlength' | 'enterkeyhint'
+    | 'placeholder' | 'disabled' | 'readonly' | 'required' | 'spellcheck'
+    | 'autofocus' | 'oninput' | 'onkeydown' | 'onchange' | 'onblur' | 'onfocus'
+    | 'aria-describedby' | 'aria-invalid'
+  > = $props();
 
   const uid = $props.id();
   const inputId = `${uid}-input`;
@@ -75,12 +111,21 @@
 
   <div class="ax-field__control">
     <input
+      {...rest}
       id={inputId}
       class="ax-field__input"
       class:ax-field__input--error={!!error}
       {type}
       {name}
       {autocomplete}
+      {autocapitalize}
+      {inputmode}
+      {pattern}
+      {maxlength}
+      {minlength}
+      {enterkeyhint}
+      spellcheck={hasSpellCheck}
+      autofocus={hasAutoFocus || undefined}
       {placeholder}
       {value}
       disabled={isDisabled}
@@ -90,6 +135,8 @@
       aria-describedby={describedBy}
       oninput={handleInput}
       onkeydown={handleKeydown}
+      {onblur}
+      {onfocus}
     />
     {#if hasClear && value && !isDisabled && !isReadOnly}
       <button type="button" class="ax-field__clear" aria-label="Clear" onclick={clear}>×</button>

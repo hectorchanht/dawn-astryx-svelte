@@ -1,9 +1,16 @@
 <script lang="ts">
+  import type { HTMLTextareaAttributes } from 'svelte/elements';
+
   // Astryx TextArea (spec: TextArea.doc.mjs). Mirrors TextInput's field
   // anatomy. maxLength is the spec's SOFT counter of user-perceived
   // characters (graphemes via Intl.Segmenter, fallback .length): it does
   // not truncate; over-limit turns the counter to the error colour and
   // announces via aria-live. htmlMaxLength is the native hard limit.
+  // Native forwarding (0.2.1): inputmode/autocapitalize/enterkeyhint/
+  // minlength and onblur/onfocus/onpaste are named props; any other
+  // textarea attribute flows through `...rest` onto the <textarea>.
+  // Component-managed attributes (value, id, class, oninput,
+  // aria-describedby/aria-invalid/aria-required) are excluded from rest.
   let {
     label,
     value = $bindable(''),
@@ -19,10 +26,19 @@
     maxLength,
     htmlMaxLength,
     hasSpellCheck = true,
+    hasAutoFocus = false,
     name,
     autocomplete,
+    autocapitalize,
+    inputmode,
+    minlength,
+    enterkeyhint,
     onchange,
+    onblur,
+    onfocus,
+    onpaste,
     class: className = '',
+    ...rest
   }: {
     label: string;
     value?: string;
@@ -38,11 +54,26 @@
     maxLength?: number;
     htmlMaxLength?: number;
     hasSpellCheck?: boolean;
+    hasAutoFocus?: boolean;
     name?: string;
     autocomplete?: string;
+    autocapitalize?: HTMLTextareaAttributes['autocapitalize'];
+    inputmode?: HTMLTextareaAttributes['inputmode'];
+    minlength?: number;
+    enterkeyhint?: HTMLTextareaAttributes['enterkeyhint'];
     onchange?: (value: string) => void;
+    onblur?: (e: FocusEvent) => void;
+    onfocus?: (e: FocusEvent) => void;
+    onpaste?: (e: ClipboardEvent) => void;
     class?: string;
-  } = $props();
+  } & Omit<
+    HTMLTextareaAttributes,
+    | 'value' | 'id' | 'class' | 'name' | 'autocomplete' | 'autocapitalize'
+    | 'inputmode' | 'minlength' | 'enterkeyhint' | 'placeholder' | 'rows'
+    | 'maxlength' | 'spellcheck' | 'autofocus' | 'disabled' | 'readonly'
+    | 'required' | 'oninput' | 'onchange' | 'onblur' | 'onfocus' | 'onpaste'
+    | 'aria-describedby' | 'aria-invalid' | 'aria-required'
+  > = $props();
 
   const uid = $props.id();
   const inputId = `${uid}-input`;
@@ -74,15 +105,21 @@
   </label>
   <div class="ax-field__control">
     <textarea
+      {...rest}
       id={inputId}
       class="ax-field__textarea"
       class:ax-field__textarea--error={!!error || over}
       {name}
       {autocomplete}
+      {autocapitalize}
+      {inputmode}
+      {minlength}
+      {enterkeyhint}
       {placeholder}
       {rows}
       maxlength={htmlMaxLength}
       spellcheck={hasSpellCheck}
+      autofocus={hasAutoFocus || undefined}
       disabled={isDisabled}
       readonly={isReadOnly}
       required={isRequired}
@@ -90,6 +127,9 @@
       aria-invalid={error || over ? true : undefined}
       aria-describedby={describedBy}
       oninput={handleInput}
+      {onblur}
+      {onfocus}
+      {onpaste}
     >{value}</textarea>
     {#if maxLength != null}
       <span class="ax-field__counter" class:ax-field__counter--over={over} id={countId} aria-live="polite">{count}/{maxLength}</span>

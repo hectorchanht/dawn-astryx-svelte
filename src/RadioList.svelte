@@ -8,10 +8,17 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLFieldsetAttributes } from 'svelte/elements';
+
   // Astryx RadioList + RadioListItem (specs: RadioList.doc.mjs,
   // RadioListItem.doc.mjs). Array API following the house Tabs precedent
   // (items as data, not child components). Real radio inputs sharing one
   // name; group label always rendered (visually hidden on request).
+  // Native forwarding (0.2.1): form is applied to every radio input (the
+  // native way to own radios from outside a <form>), onfocus/onblur
+  // forward to every radio input, and any other fieldset attribute
+  // (data-*, id, aria-*) flows through `...rest` onto the <fieldset>.
+  // Component-managed attributes (class, aria-describedby) are excluded.
   let {
     label,
     options,
@@ -23,8 +30,12 @@
     description,
     error,
     name,
+    form,
     onchange,
+    onblur,
+    onfocus,
     class: className = '',
+    ...rest
   }: {
     label: string;
     options: RadioOption[];
@@ -36,9 +47,12 @@
     description?: string;
     error?: string;
     name?: string;
+    form?: string;
     onchange?: (value: string) => void;
+    onblur?: (e: FocusEvent) => void;
+    onfocus?: (e: FocusEvent) => void;
     class?: string;
-  } = $props();
+  } & Omit<HTMLFieldsetAttributes, 'class' | 'aria-describedby'> = $props();
 
   const uid = $props.id();
   const groupName = $derived(name ?? `${uid}-name`);
@@ -48,7 +62,7 @@
   function handleChange(v: string) { value = v; onchange?.(v); }
 </script>
 
-<fieldset class="ax-radio {className}" aria-describedby={[description ? descId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined}>
+<fieldset {...rest} class="ax-radio {className}" aria-describedby={[description ? descId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined}>
   <legend class="ax-radio__label" class:ax-visually-hidden={isLabelHidden}>
     {label}{#if isOptional}<span class="ax-radio__optional"> (optional)</span>{/if}
   </legend>
@@ -62,10 +76,13 @@
             class="ax-radio__input"
             name={groupName}
             value={opt.value}
+            {form}
             checked={value === opt.value}
             disabled={isDisabled || opt.disabled}
             required={isRequired}
             onchange={() => handleChange(opt.value)}
+            {onblur}
+            {onfocus}
           />
           <span class="ax-radio__circle" aria-hidden="true"></span>
         </span>

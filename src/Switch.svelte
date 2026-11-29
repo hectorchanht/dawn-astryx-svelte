@@ -1,26 +1,50 @@
 <script lang="ts">
+  import type { HTMLInputAttributes } from 'svelte/elements';
+
   // Astryx Switch (spec: Switch.doc.mjs in @astryxdesign/core): a real
   // checkbox input carrying role="switch", with the label/description
   // arrangement from the spec. Track geometry is fixed (NO STRETCH).
+  // Native forwarding (0.2.1): value (the submitted form value, spec's
+  // `value`), form and isRequired -> required are named props (the spec
+  // carries isRequired + onBlur/onFocus), onblur/onfocus forward to the
+  // input, and any other input attribute flows through `...rest`.
+  // Component-managed attributes (type, role, checked, disabled,
+  // aria-checked, onchange, aria-describedby) are excluded from rest.
   let {
     label,
     checked = $bindable(false),
     isDisabled = false,
+    isRequired = false,
     isLabelHidden = false,
     description,
     name,
+    value,
+    form,
     onchange,
+    onblur,
+    onfocus,
     class: className = '',
+    ...rest
   }: {
     label: string;
     checked?: boolean;
     isDisabled?: boolean;
+    isRequired?: boolean;
     isLabelHidden?: boolean;
     description?: string;
     name?: string;
+    value?: string;
+    form?: string;
     onchange?: (checked: boolean) => void;
+    onblur?: (e: FocusEvent) => void;
+    onfocus?: (e: FocusEvent) => void;
     class?: string;
-  } = $props();
+  } & Omit<
+    HTMLInputAttributes,
+    | 'type' | 'role' | 'checked' | 'disabled' | 'required' | 'name' | 'value'
+    | 'form' | 'class' | 'onchange' | 'onblur' | 'onfocus' | 'aria-checked'
+    | 'aria-describedby'
+  > = $props();
 
   const uid = $props.id();
   const descId = `${uid}-desc`;
@@ -35,15 +59,21 @@
   <label class="ax-switch__row">
     <span class="ax-switch__control">
       <input
+        {...rest}
         type="checkbox"
         role="switch"
         class="ax-switch__input"
         {name}
+        {value}
+        {form}
         {checked}
         disabled={isDisabled}
+        required={isRequired}
         aria-checked={checked}
         aria-describedby={description ? descId : undefined}
         onchange={handleChange}
+        {onblur}
+        {onfocus}
       />
       <span class="ax-switch__track" aria-hidden="true">
         <span class="ax-switch__thumb"></span>

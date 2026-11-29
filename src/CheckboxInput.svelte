@@ -1,10 +1,17 @@
 <script lang="ts">
+  import type { HTMLInputAttributes } from 'svelte/elements';
+
   // Astryx CheckboxInput (spec: CheckboxInput.doc.mjs). Label always
   // rendered; real checkbox input; fixed 20px box (NO STRETCH).
   // Spec's onChange(checked, event) -> house onchange(checked) callback
   // plus bind:checked (Switch precedent). changeAction/isLoading/
   // disabledMessage/labelIcon are not ported (async-action + tooltip
   // infrastructure); isLoading is accepted as a visual spinner state.
+  // Native forwarding (0.2.1): value (the submitted form value, spec's
+  // `value`) and form are named props, onblur/onfocus forward to the
+  // input, and any other input attribute flows through `...rest`.
+  // Component-managed attributes (type, checked, indeterminate, disabled,
+  // required, onchange, aria-describedby) are excluded from rest.
   let {
     label,
     checked = $bindable(false),
@@ -17,8 +24,13 @@
     isLoading = false,
     description,
     name,
+    value,
+    form,
     onchange,
+    onblur,
+    onfocus,
     class: className = '',
+    ...rest
   }: {
     label: string;
     checked?: boolean;
@@ -31,9 +43,18 @@
     isLoading?: boolean;
     description?: string;
     name?: string;
+    value?: string;
+    form?: string;
     onchange?: (checked: boolean) => void;
+    onblur?: (e: FocusEvent) => void;
+    onfocus?: (e: FocusEvent) => void;
     class?: string;
-  } = $props();
+  } & Omit<
+    HTMLInputAttributes,
+    | 'type' | 'checked' | 'indeterminate' | 'disabled' | 'required' | 'name'
+    | 'value' | 'form' | 'class' | 'onchange' | 'onblur' | 'onfocus'
+    | 'aria-describedby'
+  > = $props();
 
   const uid = $props.id();
   const descId = `${uid}-desc`;
@@ -49,15 +70,20 @@
   <label class="ax-checkbox__row">
     <span class="ax-checkbox__control">
       <input
+        {...rest}
         type="checkbox"
         class="ax-checkbox__input"
         {name}
+        {value}
+        {form}
         {checked}
         {indeterminate}
         disabled={isDisabled}
         required={isRequired}
         aria-describedby={description ? descId : undefined}
         onchange={handleChange}
+        {onblur}
+        {onfocus}
       />
       <span class="ax-checkbox__box" aria-hidden="true">
         {#if isLoading}<span class="ax-checkbox__spinner"></span>{/if}

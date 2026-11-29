@@ -10,6 +10,11 @@
   // with the same variant/size classes; a disabled link renders a disabled
   // button instead (spec: link element only with href and not disabled).
   // The React `as` custom-link-component prop has no Svelte equivalent.
+  // Native forwarding: `...rest` (every HTMLButtonAttributes prop not
+  // named above — name, value, form, id, data-*, aria-*, …) spreads onto
+  // the <button>; since 0.2.1 it also spreads onto the link-mode <a>, so
+  // attributes are no longer silently dropped when href is set (anchor-
+  // valid attributes land natively; button-only ones are inert there).
   let {
     variant = 'secondary',
     size = 'md',
@@ -48,6 +53,7 @@
 
 {#if href && !disabled}
   <a
+    {...rest}
     {href}
     {target}
     {rel}
