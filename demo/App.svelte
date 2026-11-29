@@ -1,7 +1,7 @@
 <script lang="ts">
   import '../dist/themes/neutral.css';
   import '../dist/themes/dawn.css';
-  import { Theme, Button, TextInput, Card, Dialog, Tabs, Switch } from '../src/index';
+  import { Theme, Button, IconButton, TextInput, TextArea, Card, Dialog, Tabs, Switch, CheckboxInput, RadioList, Selector, Badge, Toast, Tooltip, Field, FormLayout } from '../src/index';
 
   let code = $state('');
   let entered = $state('(nothing submitted yet)');
@@ -9,6 +9,11 @@
   let lyrics = $state(false);
   let dialogOpen = $state(false);
   let tab = $state('songs');
+  let agree = $state(false);
+  let quality = $state('hd');
+  let lang = $state<string | null>(null);
+  let notes = $state('');
+  let toastOpen = $state(false);
 
   const tabs = [
     { value: 'songs', label: 'Songs' },
@@ -68,6 +73,29 @@
     </Card>
 
     <Card>
+      <h3>Tranche 2 — fields, selector, badge, tooltip, toast</h3>
+      <FormLayout gap={4}>
+        <Selector label="Language" bind:value={lang} hasClear hasSearch placeholder="Pick a language"
+          options={[{ value: 'en', label: 'English' }, { value: 'zh', label: '繁體中文' }, { value: 'ja', label: '日本語' }]} />
+        <RadioList label="Quality" bind:value={quality}
+          options={[{ value: 'sd', label: 'SD' }, { value: 'hd', label: 'HD', description: '1080p' }, { value: '4k', label: '4K', disabled: true }]} />
+        <CheckboxInput label="Accept terms" description="Required to continue" bind:checked={agree} />
+        <TextArea label="Notes" bind:value={notes} maxLength={50} placeholder="Short notes" />
+        <Field label="Custom control" inputId="demo-custom" description="Field wraps any control">
+          <input id="demo-custom" type="text" aria-describedby="demo-custom-desc" />
+        </Field>
+      </FormLayout>
+      <div class="row" style="margin-top:1rem">
+        <Badge label="New" variant="success" />
+        <Badge label="Music" variant="teal" />
+        <Tooltip content="Add to library"><IconButton label="Add to library">+</IconButton></Tooltip>
+        <Button href="/signin" variant="primary">Sign in free</Button>
+        <Button variant="secondary" onclick={() => (toastOpen = true)}>Show toast</Button>
+      </div>
+      {#if toastOpen}<div style="margin-top:1rem"><Toast body="Changes saved" bind:open={toastOpen} /></div>{/if}
+    </Card>
+
+    <Card>
       <h3>Dialog</h3>
       <Button variant="primary" onclick={() => (dialogOpen = true)}>Open dialog</Button>
     </Card>
@@ -76,7 +104,7 @@
 
 <Theme theme="dawn" mode="dark">
   <main class="page">
-    <h1>@dawn-studio/astryx-svelte — tranche 1</h1>
+    <h1>@dawn-studio/astryx-svelte — tranche 2 (0.2.0)</h1>
     {@render showcase('dark')}
   </main>
   <Dialog bind:open={dialogOpen} title="Delete this song?">

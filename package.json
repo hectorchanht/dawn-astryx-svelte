@@ -1,5 +1,5 @@
 {
-  "description": "Astryx for Svelte: Dawn Studio's Svelte 5 implementation of Meta's Astryx design system — the upstream semantic token/theme CSS consumed directly, components re-implemented in Svelte against Astryx's published specs.",
+  "description": "Astryx for Svelte: Dawn Studio's Svelte 5 implementation of Meta's Astryx design system \u2014 the upstream semantic token/theme CSS consumed directly, components re-implemented in Svelte against Astryx's published specs.",
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.0",
     "@testing-library/svelte": "^5.2.0",
@@ -55,5 +55,5 @@
     "test:watch": "vitest"
   },
   "type": "module",
-  "version": "0.1.1"
+  "version": "0.2.0"
 }

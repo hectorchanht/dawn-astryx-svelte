@@ -48,3 +48,37 @@ describe('Button', () => {
     expect((getByRole('button') as HTMLButtonElement).disabled).toBe(true);
   });
 });
+
+describe('Button link mode (href)', () => {
+  it('renders an <a> with the same variant/size classes when href is present', () => {
+    const { getByRole } = render(Button, { props: { href: '/signin', variant: 'primary', children: label('Sign in free') } });
+    const link = getByRole('link', { name: 'Sign in free' });
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('/signin');
+    expect(link.className).toContain('ax-button--primary');
+    expect(link.className).toContain('ax-button--md');
+  });
+
+  it('forwards target/rel in link mode', () => {
+    const { getByRole } = render(Button, { props: { href: 'https://example.com', target: '_blank', rel: 'noopener noreferrer', children: label('Ext') } });
+    const link = getByRole('link');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('disabled + href renders a disabled <button>, not a link (spec: link only when not disabled)', () => {
+    const { getByRole, queryByRole } = render(Button, { props: { href: '/x', disabled: true, children: label('No') } });
+    expect(queryByRole('link')).toBeNull();
+    expect((getByRole('button') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('isLoading link stays an anchor with aria-disabled and blocks activation', async () => {
+    const onclick = vi.fn();
+    const { getByRole } = render(Button, { props: { href: '/x', isLoading: true, onclick, children: label('Wait') } });
+    const link = getByRole('link');
+    expect(link.getAttribute('aria-disabled')).toBe('true');
+    expect(link.getAttribute('aria-busy')).toBe('true');
+    await fireEvent.click(link);
+    expect(onclick).not.toHaveBeenCalled();
+  });
+});

@@ -6,12 +6,19 @@
   // variant/size mirror Astryx; the string `label` prop becomes the Svelte
   // children snippet. isLoading follows the spec: the button stays focusable
   // (aria-busy + aria-disabled, NOT native disabled) and ignores activation.
+  // Link mode (spec): with `href` (and not disabled) it renders an anchor
+  // with the same variant/size classes; a disabled link renders a disabled
+  // button instead (spec: link element only with href and not disabled).
+  // The React `as` custom-link-component prop has no Svelte equivalent.
   let {
     variant = 'secondary',
     size = 'md',
     isLoading = false,
     disabled = false,
     type = 'button',
+    href,
+    target,
+    rel,
     onclick,
     class: className = '',
     children,
@@ -22,6 +29,9 @@
     isLoading?: boolean;
     disabled?: boolean;
     type?: 'button' | 'submit' | 'reset';
+    href?: string;
+    target?: string;
+    rel?: string;
     onclick?: (e: MouseEvent) => void;
     class?: string;
     children?: Snippet;
@@ -36,6 +46,23 @@
   }
 </script>
 
+{#if href && !disabled}
+  <a
+    {href}
+    {target}
+    {rel}
+    class="ax-button ax-button--{variant} ax-button--{size} {className}"
+    aria-disabled={isLoading || undefined}
+    aria-busy={isLoading || undefined}
+    onclick={handleClick}
+  >
+    {#if isLoading}
+      <span class="ax-button__spinner" aria-hidden="true"></span>
+      <span class="ax-visually-hidden" role="status">Loading</span>
+    {/if}
+    <span class="ax-button__label">{@render children?.()}</span>
+  </a>
+{:else}
 <button
   {type}
   class="ax-button ax-button--{variant} ax-button--{size} {className}"
@@ -51,12 +78,15 @@
   {/if}
   <span class="ax-button__label">{@render children?.()}</span>
 </button>
+{/if}
 
 <style>
   /* NO STRETCH: heights are fixed per size; the label clamps inside a
      min-width:0 track and can never resize the button. */
   .ax-button {
     position: relative;
+    text-decoration: none;
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;

@@ -111,9 +111,27 @@ component), both themes, ≥44px touch targets at the default size.
 | `Tabs` | `TabList`/`Tab` | array API, roving tabindex, arrow/Home/End keys, full ARIA wiring |
 | `Switch` | `Switch` | real checkbox input with `role="switch"`, fixed 44×24 track |
 
-Pending for tranche 2: CheckboxInput, RadioList, TextArea, Selector/Select,
-Tooltip, Popover, Toast, Badge, Spinner (standalone), IconButton, Field/FormLayout
-wrappers. See "Porting resistance" in the repo notes before picking them up.
+## Tranche 2 (0.2.0)
+
+| Component | Astryx source | Notes |
+|---|---|---|
+| `IconButton` | `IconButton` | `label` = aria-label only; icon = children snippet; variants/sizes mirror Button; `elevation` for FAB use; `tooltip` -> native title (full Tooltip available) |
+| `Selector` | `Selector`/`SelectorOption` | array API (strings, option objects, dividers, sections); WAI-ARIA combobox, keyboard model, `hasClear` (value `string \| null`), `hasSearch` with live-region announcements, hidden input for `name` |
+| `CheckboxInput` | `CheckboxInput` | real checkbox, `bind:checked`, `indeterminate`, fixed 20px box |
+| `RadioList` | `RadioList`/`RadioListItem` | array API (Tabs precedent), fieldset/legend group, shared name |
+| `TextArea` | `TextArea` | TextInput anatomy + `rows`; `maxLength` = soft grapheme counter (Intl.Segmenter, never truncates), `htmlMaxLength` = native hard limit |
+| `Badge` | `Badge` | semantic variants solid, colour variants tinted; `label` string or children; string label also set as `title` |
+| `Toast` | `Toast` | single toast card, `bind:open`; info auto-hides 5000ms, error persists (spec defaults); `onDismiss`/`onHide(reason)`. The spec's ToastViewport/useToast queue is NOT ported — render/stack Toast directly |
+| `Tooltip` | `Tooltip` | hover/focus, spec delay/hideDelay + `onOpenChange`, CSS positioning (placement/alignment). Deviation: no Layer/anchor collision flipping, no `anchorRef` sibling mode |
+| `Field` | `Field` | label/description/error wrapper; group-label mode; conventional `${inputId}-desc` / `${inputId}-error` ids |
+| `FormLayout` | `FormLayout` | vertical / horizontal / horizontal-labels (collapses <=480px per spec); per-field optionality (no context propagation) |
+
+Also in 0.2.0: **Button link mode** — with `href` (and not disabled) Button
+renders an `<a>` with the same variant/size classes (spec: Button `href`);
+a disabled link renders a disabled `<button>`; `target`/`rel` forwarded.
+
+Still pending: Popover, MultiSelector/ComplexSelector, Spinner (standalone),
+and the async-action props (`changeAction`/`clickAction`) across fields.
 
 ## Usage
 
