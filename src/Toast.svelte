@@ -1,17 +1,18 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { DEFAULT_TOAST_OPTIONS, type ToastType } from './options.js';
 
   // Astryx Toast (spec: Toast.doc.mjs) — a single toast card. The spec's
   // ToastViewport/useToast queue infrastructure is NOT ported; consumers
   // render Toast directly (bind:open) or stack several. Defaults follow
-  // the spec: info auto-hides after 5000ms, error persists until dismissed.
+  // the spec: info auto-hides after DEFAULT_TOAST_OPTIONS.autoHideDuration, error persists until dismissed.
   // onDismiss/onHide both fire with the dismissal reason.
   let {
     body,
-    type = 'info',
+    type = DEFAULT_TOAST_OPTIONS.type,
     open = $bindable(true),
     isAutoHide,
-    autoHideDuration = 5000,
+    autoHideDuration = DEFAULT_TOAST_OPTIONS.autoHideDuration,
     endContent,
     onDismiss,
     onHide,
@@ -19,7 +20,7 @@
     children,
   }: {
     body?: string;
-    type?: 'info' | 'error';
+    type?: ToastType;
     open?: boolean;
     isAutoHide?: boolean;
     autoHideDuration?: number;

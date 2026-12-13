@@ -1,0 +1,20 @@
+import type { Snippet } from 'svelte';
+type $$ComponentProps = {
+    label: string;
+    variant?: 'primary' | 'secondary' | 'ghost' | 'destructive';
+    size?: 'sm' | 'md' | 'lg';
+    elevation?: 'none' | 'low' | 'med' | 'high';
+    isLoading?: boolean;
+    isDisabled?: boolean;
+    tooltip?: string;
+    type?: 'button' | 'submit' | 'reset';
+    name?: string;
+    value?: string | number;
+    form?: string;
+    onclick?: (e: MouseEvent) => void;
+    class?: string;
+    children?: Snippet;
+};
+declare const IconButton: import("svelte").Component<$$ComponentProps, {}, "">;
+type IconButton = ReturnType<typeof IconButton>;
+export default IconButton;

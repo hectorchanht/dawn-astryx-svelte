@@ -1,3 +1,4 @@
 node_modules
 demo-dist
 *.log
+.svelte-kit

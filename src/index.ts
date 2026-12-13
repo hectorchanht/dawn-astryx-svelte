@@ -19,3 +19,22 @@ export { default as Toast } from './Toast.svelte';
 export { default as Tooltip } from './Tooltip.svelte';
 export { default as Field } from './Field.svelte';
 export { default as FormLayout } from './FormLayout.svelte';
+export {
+  DEFAULT_THEME_OPTIONS,
+  DEFAULT_DIALOG_OPTIONS,
+  DEFAULT_TOAST_OPTIONS,
+  DEFAULT_TOOLTIP_OPTIONS,
+  DEFAULT_LAYER_OPTIONS,
+} from './options.js';
+export type {
+  ThemeName,
+  ThemeMode,
+  ThemeOptions,
+  DialogOptions,
+  ToastType,
+  ToastOptions,
+  TooltipPlacement,
+  TooltipAlignment,
+  TooltipOptions,
+  LayerOptions,
+} from './options.js';

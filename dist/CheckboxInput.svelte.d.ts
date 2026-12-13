@@ -1,0 +1,23 @@
+import type { HTMLInputAttributes } from 'svelte/elements';
+type $$ComponentProps = {
+    label: string;
+    checked?: boolean;
+    indeterminate?: boolean;
+    isLabelHidden?: boolean;
+    isDisabled?: boolean;
+    isReadOnly?: boolean;
+    isRequired?: boolean;
+    isOptional?: boolean;
+    isLoading?: boolean;
+    description?: string;
+    name?: string;
+    value?: string;
+    form?: string;
+    onchange?: (checked: boolean) => void;
+    onblur?: (e: FocusEvent) => void;
+    onfocus?: (e: FocusEvent) => void;
+    class?: string;
+} & Omit<HTMLInputAttributes, 'type' | 'checked' | 'indeterminate' | 'disabled' | 'required' | 'name' | 'value' | 'form' | 'class' | 'onchange' | 'onblur' | 'onfocus' | 'aria-describedby'>;
+declare const CheckboxInput: import("svelte").Component<$$ComponentProps, {}, "checked">;
+type CheckboxInput = ReturnType<typeof CheckboxInput>;
+export default CheckboxInput;

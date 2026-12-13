@@ -182,14 +182,56 @@ renames or removals. Proven in real Chromium: attributes land, and
 CSS keys on. Import exactly one theme CSS file (`dawn.css` **or**
 `neutral.css`).
 
+## Options
+
+Since 0.3.0 every tunable default lives once in `src/options.ts` as a frozen
+`DEFAULT_*_OPTIONS` object, exported from the package root. The components
+read these objects, so reading or spreading them always gives the live
+defaults. All options are additive: leaving them out keeps the 0.2.x
+behaviour.
+
+```ts
+import { DEFAULT_TOAST_OPTIONS } from '@dawn-studio/astryx-svelte';
+// <Toast autoHideDuration={DEFAULT_TOAST_OPTIONS.autoHideDuration * 2} … />
+```
+
+| Object | Key | Default | Set it with | Why |
+|---|---|---|---|---|
+| `DEFAULT_THEME_OPTIONS` | `theme` | `'dawn'` | `<Theme theme>` | Dawn is the fleet's theme; `'neutral'` is the upstream Astryx look. |
+| `DEFAULT_THEME_OPTIONS` | `mode` | `'dark'` | `<Theme mode>` | Dawn renders dark first (§5). `'auto'` leaves `data-theme` off and sets `color-scheme: light dark`, so the OS preference decides. |
+| `DEFAULT_DIALOG_OPTIONS` | `closeOnBackdrop` | `true` | `<Dialog closeOnBackdrop>` | Astryx spec default. Set `false` for forms that must not lose input on a stray click; Esc and the close button still close. |
+| `DEFAULT_DIALOG_OPTIONS` | `width` | `'min(32rem, calc(100vw - 2rem))'` | `<Dialog width>` or CSS `--ax-dialog-width` | Fixed box width (NO STRETCH); never wider than the viewport. |
+| `DEFAULT_TOAST_OPTIONS` | `type` | `'info'` | `<Toast type>` | `info` auto-hides; `error` persists until dismissed (spec). |
+| `DEFAULT_TOAST_OPTIONS` | `autoHideDuration` | `5000` (ms) | `<Toast autoHideDuration>` | Astryx spec default for auto-hiding toasts. |
+| `DEFAULT_TOOLTIP_OPTIONS` | `placement` | `'above'` | `<Tooltip placement>` | Spec default. |
+| `DEFAULT_TOOLTIP_OPTIONS` | `alignment` | `'center'` | `<Tooltip alignment>` | Spec default. |
+| `DEFAULT_TOOLTIP_OPTIONS` | `delay` | `200` (ms) | `<Tooltip delay>` | Spec: avoids flashing tooltips on a passing pointer. |
+| `DEFAULT_TOOLTIP_OPTIONS` | `hideDelay` | `0` (ms) | `<Tooltip hideDelay>` | Spec: hide at once. |
+| `DEFAULT_TOOLTIP_OPTIONS` | `maxWidth` | `'16rem'` | `<Tooltip maxWidth>` or CSS `--ax-tooltip-max-width` | Long tips wrap inside a fixed width (NO STRETCH). |
+| `DEFAULT_LAYER_OPTIONS` | `dropdown` | `20` | CSS `--ax-z-dropdown` | z-index of the Selector popup; raise it above an app's own sticky layers. |
+| `DEFAULT_LAYER_OPTIONS` | `tooltip` | `30` | CSS `--ax-z-tooltip` | z-index of the Tooltip surface; above dropdowns. |
+
+**Precedence** for the CSS-backed options: an explicit prop wins, then the CSS
+input set on any ancestor (for example `--ax-z-dropdown: 50` on your app
+root), then the exported default. Dialog renders in the top layer, so it
+needs no z-index.
+
+The release guard `dawn-config-surface` (from `@dawn-studio/test-kit`) runs in
+`prepublishOnly` and fails the release if a key above is missing here. Node
+cannot import `.svelte` files on its own, so `npm run config-surface` loads
+`scripts/svelte-node-hooks.mjs`, which compiles them for Node the way a
+server-side render would; the guard then imports the real built entry
+(`dist/index.js`).
+
 ## Develop
 
 ```bash
 npm install
-npm run build   # generates dist/themes/*.css from @astryxdesign/theme-neutral
+npm run build   # svelte-package src -> dist (.js + .d.ts), then dist/themes/*.css from @dawn-studio/astryx-theme
 npm test        # vitest: component behaviour + token-wiring tests
 npm run demo    # vite dev server for demo/ (all tranche-1 components, dark + light)
 npm run demo:build
+npm run config-surface   # dawn-config-surface release guard (also in prepublishOnly)
 ```
 
 ## Licence

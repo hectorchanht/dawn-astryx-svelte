@@ -14,6 +14,7 @@
 
 <script lang="ts">
   import type { HTMLButtonAttributes } from 'svelte/elements';
+  import { DEFAULT_LAYER_OPTIONS, cssInput } from './options.js';
 
   // Astryx Selector (spec: Selector.doc.mjs + SelectorOption.doc.mjs).
   // WAI-ARIA combobox: button trigger (aria-haspopup=listbox), listbox
@@ -163,7 +164,7 @@
   }
 </script>
 
-<div class="ax-selector {className}">
+<div class="ax-selector {className}" style:--_ax-z-dropdown={cssInput('--ax-z-dropdown', DEFAULT_LAYER_OPTIONS.dropdown)}>
   <span class="ax-selector__label" class:ax-visually-hidden={isLabelHidden} id={labelId}>
     {label}{#if isOptional}<span class="ax-selector__optional"> (optional)</span>{/if}
   </span>
@@ -278,7 +279,7 @@
   .ax-selector__clear:hover { background: var(--color-overlay-hover); }
   .ax-selector__chevron { flex: none; color: var(--color-icon-secondary); font-size: 0.75rem; }
   .ax-selector__popup {
-    position: absolute; inset-inline: 0; top: calc(100% + 0.25rem); z-index: 20;
+    position: absolute; inset-inline: 0; top: calc(100% + 0.25rem); z-index: var(--_ax-z-dropdown);
     background: var(--color-background-popover); border: 1px solid var(--color-border);
     border-radius: var(--radius-container, 0.75rem); box-shadow: var(--shadow-med, var(--shadow-low));
     padding: 0.375rem; max-height: 16rem; overflow: auto;

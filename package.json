@@ -1,28 +1,28 @@
 {
-  "description": "Astryx for Svelte: Dawn Studio's Svelte 5 implementation of Meta's Astryx design system \u2014 the upstream semantic token/theme CSS consumed directly, components re-implemented in Svelte against Astryx's published specs.",
+  "description": "Astryx for Svelte: Dawn Studio's Svelte 5 implementation of Meta's Astryx design system — the upstream semantic token/theme CSS consumed directly, components re-implemented in Svelte against Astryx's published specs.",
   "devDependencies": {
+    "@dawn-studio/astryx-theme": "0.1.0",
+    "@sveltejs/package": "^2.5.8",
     "@sveltejs/vite-plugin-svelte": "^5.0.0",
     "@testing-library/svelte": "^5.2.0",
     "jsdom": "^25.0.0",
     "svelte": "^5.20.0",
     "typescript": "^5.6.0",
     "vite": "^6.0.0",
-    "vitest": "^2.1.0",
-    "@dawn-studio/astryx-theme": "0.1.0"
+    "vitest": "^2.1.0"
   },
   "exports": {
     ".": {
-      "default": "./src/index.ts",
-      "svelte": "./src/index.ts",
-      "types": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./package.json": "./package.json",
     "./themes/dawn.css": "./dist/themes/dawn.css",
     "./themes/neutral.css": "./dist/themes/neutral.css"
   },
   "files": [
-    "src",
-    "dist/themes",
+    "dist",
     "README.md",
     "NOTICE"
   ],
@@ -47,13 +47,16 @@
     "url": "https://github.com/hectorchanht/dawn-astryx-svelte.git"
   },
   "scripts": {
-    "build": "node scripts/build-themes.mjs",
+    "build": "svelte-package -i src -o dist && node scripts/build-themes.mjs",
     "demo": "vite --config demo/vite.config.ts",
     "demo:build": "vite build --config demo/vite.config.ts",
-    "prepublishOnly": "npm run build && npm test",
+    "prepublishOnly": "npm run build && npm test && npm run config-surface",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "config-surface": "NODE_OPTIONS='--import=./scripts/svelte-node-hooks.mjs' npx -y -p github:hectorchanht/dawn-test-kit#543b7b8 dawn-config-surface ."
   },
   "type": "module",
-  "version": "0.2.2"
+  "version": "0.3.0",
+  "svelte": "./dist/index.js",
+  "types": "./dist/index.d.ts"
 }

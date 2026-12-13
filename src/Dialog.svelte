@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { DEFAULT_DIALOG_OPTIONS, cssInput } from './options.js';
 
   // Astryx Dialog (spec: Dialog.doc.mjs in @astryxdesign/core), built on the
   // native <dialog> element per Modern Web Guidance: showModal() gives focus
@@ -8,6 +9,8 @@
   let {
     open = $bindable(false),
     title,
+    closeOnBackdrop = DEFAULT_DIALOG_OPTIONS.closeOnBackdrop,
+    width,
     onOpenChange,
     class: className = '',
     children,
@@ -15,6 +18,10 @@
   }: {
     open?: boolean;
     title?: string;
+    /** Close on a backdrop click. Esc and the close button always close. */
+    closeOnBackdrop?: boolean;
+    /** Box width (CSS length); overrides the `--ax-dialog-width` CSS input. */
+    width?: string;
     onOpenChange?: (open: boolean) => void;
     class?: string;
     children?: Snippet;
@@ -48,7 +55,7 @@
   // the padded content box) close the dialog.
   function handleClick(e: MouseEvent) {
     const dlg = dialogEl;
-    if (!dlg || e.target !== dlg) return;
+    if (!closeOnBackdrop || !dlg || e.target !== dlg) return;
     const rect = dlg.getBoundingClientRect();
     const inside =
       e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
@@ -60,6 +67,7 @@
   bind:this={dialogEl}
   class="ax-dialog {className}"
   aria-label={title}
+  style:--_ax-dialog-width={cssInput('--ax-dialog-width', DEFAULT_DIALOG_OPTIONS.width, width)}
   onclose={handleClose}
   onclick={handleClick}
 >
@@ -93,7 +101,7 @@
     border-radius: var(--radius-container, 0.75rem);
     box-shadow: var(--shadow-high);
     padding: 0;
-    width: min(32rem, calc(100vw - 2rem));
+    width: var(--_ax-dialog-width);
     max-width: calc(100vw - 2rem);
     max-height: calc(100dvh - 2rem);
     font-family: var(--font-family-body);
