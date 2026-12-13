@@ -5,8 +5,10 @@
     "@sveltejs/package": "^2.5.8",
     "@sveltejs/vite-plugin-svelte": "^5.0.0",
     "@testing-library/svelte": "^5.2.0",
+    "@types/node": "^22.20.8",
     "jsdom": "^25.0.0",
     "svelte": "^5.20.0",
+    "svelte-check": "^4.8.0",
     "typescript": "^5.6.0",
     "vite": "^6.0.0",
     "vitest": "^2.1.0"
@@ -50,13 +52,14 @@
     "build": "svelte-package -i src -o dist && node scripts/build-themes.mjs",
     "demo": "vite --config demo/vite.config.ts",
     "demo:build": "vite build --config demo/vite.config.ts",
-    "prepublishOnly": "npm run build && npm test && npm run config-surface",
+    "prepublishOnly": "npm run build && npm run check && npm test && npm run config-surface",
     "test": "vitest run",
     "test:watch": "vitest",
-    "config-surface": "NODE_OPTIONS='--import=./scripts/svelte-node-hooks.mjs' npx -y -p github:hectorchanht/dawn-test-kit#543b7b8 dawn-config-surface ."
+    "config-surface": "NODE_OPTIONS='--import=./scripts/svelte-node-hooks.mjs' npx -y -p github:hectorchanht/dawn-test-kit#543b7b8 dawn-config-surface .",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "type": "module",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "svelte": "./dist/index.js",
   "types": "./dist/index.d.ts"
 }

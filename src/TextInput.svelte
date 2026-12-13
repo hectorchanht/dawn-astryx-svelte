@@ -117,7 +117,7 @@
       class:ax-field__input--error={!!error}
       {type}
       {name}
-      {autocomplete}
+      autocomplete={autocomplete as HTMLInputAttributes['autocomplete']}
       {autocapitalize}
       {inputmode}
       {pattern}

@@ -110,7 +110,7 @@
       class="ax-field__textarea"
       class:ax-field__textarea--error={!!error || over}
       {name}
-      {autocomplete}
+      autocomplete={autocomplete as HTMLTextareaAttributes['autocomplete']}
       {autocapitalize}
       {inputmode}
       {minlength}

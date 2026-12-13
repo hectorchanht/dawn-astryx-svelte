@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { HTMLButtonAttributes } from 'svelte/elements';
+  import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
   // Astryx Button (spec: Button.doc.mjs in @astryxdesign/core).
   // variant/size mirror Astryx; the string `label` prop becomes the Svelte
@@ -42,6 +42,9 @@
     children?: Snippet;
   } & Omit<HTMLButtonAttributes, 'type' | 'onclick'> = $props();
 
+  // Link mode spreads the same rest onto <a>; button-only keys are inert there.
+  const anchorRest = $derived(rest as unknown as HTMLAnchorAttributes);
+
   function handleClick(e: MouseEvent) {
     if (isLoading) {
       e.preventDefault();
@@ -53,7 +56,7 @@
 
 {#if href && !disabled}
   <a
-    {...rest}
+    {...anchorRest}
     {href}
     {target}
     {rel}
