@@ -232,6 +232,7 @@ npm test        # vitest: component behaviour + token-wiring tests
 npm run demo    # vite dev server for demo/ (all tranche-1 components, dark + light)
 npm run demo:build
 npm run config-surface   # dawn-config-surface release guard (also in prepublishOnly)
+python3 scripts/seam-mutation.py   # coverage audit: breaks each seam in turn, expects a red test (clean tree only)
 ```
 
 ## Licence
