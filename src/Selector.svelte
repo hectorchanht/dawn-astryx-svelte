@@ -263,7 +263,7 @@
   .ax-selector__optional { color: var(--color-text-secondary); font-weight: 400; }
   .ax-selector__wrap { position: relative; min-width: 0; }
   /* NO STRETCH: fixed 44px trigger height; value ellipsizes inside. */
-  .ax-selector__trigger {
+  .ax-selector__trigger { /* design-lint: skip (T36): a combobox field that matches TextInput, not a button */
     display: flex; align-items: center; gap: 0.5rem; width: 100%; height: 2.75rem; padding-inline: 0.75rem;
     background: var(--color-background-surface); border: 1px solid var(--color-border);
     border-radius: var(--radius-element, 0.5rem); color: var(--color-text-primary);
