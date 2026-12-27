@@ -45,8 +45,8 @@ describe('exported defaults', () => {
     expect(pkg.DEFAULT_LAYER_OPTIONS).toEqual({ dropdown: 20, tooltip: 30 });
   });
 
-  it('README ## Options names every key of every DEFAULT_*_OPTIONS in backticks', () => {
-    const readme = readFileSync(resolve(__dirname, '../README.md'), 'utf8');
+  it.each(['README.md', 'README.en.md'])('%s ## Options names every key of every DEFAULT_*_OPTIONS in backticks', (file) => {
+    const readme = readFileSync(resolve(__dirname, '..', file), 'utf8');
     expect(readme).toMatch(/^## Options\b/m);
     for (const [name, obj] of Object.entries(DEFAULTS)) {
       expect(readme, name).toContain('`' + name + '`');
