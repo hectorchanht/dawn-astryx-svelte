@@ -18,6 +18,16 @@ describe('Selector', () => {
     expect(trigger.textContent).toContain('Pick one');
     expect(queryByRole('listbox')).toBeNull();
   });
+  it('closes on a click outside, stays open on a click inside, and leaves focus alone', async () => {
+    const { getByRole, queryByRole } = render(Selector, { props: { label: 'Language', options, hasSearch: true } });
+    await fireEvent.click(getByRole('combobox'));
+    await fireEvent.pointerDown(getByRole('searchbox'));
+    await fireEvent.pointerDown(getByRole('listbox'));
+    expect(queryByRole('listbox')).toBeTruthy();
+    await fireEvent.pointerDown(document.body);
+    expect(queryByRole('listbox')).toBeNull();
+    expect(document.activeElement).not.toBe(getByRole('combobox'));
+  });
   it('opens on click, lists options, and selecting fires onchange + closes', async () => {
     const onchange = vi.fn();
     const { getByRole, getByText, queryByRole } = render(Selector, { props: { label: 'Language', options, onchange } });

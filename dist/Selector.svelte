@@ -117,6 +117,7 @@
   let activeValue = $state<string | null>(null);
   let triggerEl: HTMLButtonElement | undefined = $state();
   let searchEl: HTMLInputElement | undefined = $state();
+  let wrapEl: HTMLDivElement | undefined = $state();
 
   const visible = $derived.by(() => {
     if (!hasSearch || !query) return flat;
@@ -135,6 +136,13 @@
     open = false; query = '';
     if (refocus) triggerEl?.focus();
   }
+  // A click outside closes the popup; focus stays where the user clicked.
+  $effect(() => {
+    if (!open) return;
+    const onDown = (e: Event) => { if (wrapEl && !e.composedPath().includes(wrapEl)) closePopup(false); };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  });
   function select(v: string | null) {
     value = v; onchange?.(v); closePopup();
   }
@@ -168,7 +176,7 @@
   <span class="ax-selector__label" class:ax-visually-hidden={isLabelHidden} id={labelId}>
     {label}{#if isOptional}<span class="ax-selector__optional"> (optional)</span>{/if}
   </span>
-  <div class="ax-selector__wrap">
+  <div class="ax-selector__wrap" bind:this={wrapEl}>
     <button
       {...rest}
       type="button"
@@ -263,7 +271,7 @@
   .ax-selector__optional { color: var(--color-text-secondary); font-weight: 400; }
   .ax-selector__wrap { position: relative; min-width: 0; }
   /* NO STRETCH: fixed 44px trigger height; value ellipsizes inside. */
-  .ax-selector__trigger {
+  .ax-selector__trigger { /* design-lint: skip (T36): a combobox field that matches TextInput, not a button */
     display: flex; align-items: center; gap: 0.5rem; width: 100%; height: 2.75rem; padding-inline: 0.75rem;
     background: var(--color-background-surface); border: 1px solid var(--color-border);
     border-radius: var(--radius-element, 0.5rem); color: var(--color-text-primary);
