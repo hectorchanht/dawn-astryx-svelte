@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { floatAt } from './float.js';
   import {
     DEFAULT_LAYER_OPTIONS,
     DEFAULT_TOOLTIP_OPTIONS,
@@ -9,12 +10,11 @@
   } from './options.js';
 
   // Astryx Tooltip (spec: Tooltip.doc.mjs). Hover/focus triggered, with
-  // the spec's delay/hideDelay and onOpenChange. Deviation (documented):
-  // upstream positions through its Layer/anchor infrastructure with
-  // viewport collision handling; this port positions with pure CSS
-  // relative to the trigger wrapper (placement above/below/start/end,
-  // alignment start/center/end) — no collision flipping and no anchorRef
-  // sibling mode. role="tooltip" + aria-describedby wiring is preserved.
+  // the spec's delay/hideDelay and onOpenChange. Floating UI (float.ts)
+  // places the surface: placement above/below/start/end, alignment
+  // start/center/end (above/below only), flipped or shifted to stay in the
+  // view. Deviation (documented): no anchorRef sibling mode.
+  // role="tooltip" + aria-describedby wiring is preserved.
   let {
     content,
     placement = DEFAULT_TOOLTIP_OPTIONS.placement,
@@ -45,8 +45,21 @@
   const uid = $props.id();
   const tipId = `${uid}-tip`;
   let open = $state(isDefaultOpen);
+  let anchorEl: HTMLSpanElement | undefined = $state();
+  let surfaceEl: HTMLSpanElement | undefined = $state();
   let showTimer: ReturnType<typeof setTimeout> | undefined;
   let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+  $effect(() => {
+    if (!open || !anchorEl || !surfaceEl) return;
+    const rtl = getComputedStyle(anchorEl).direction === 'rtl';
+    const side = { above: 'top', below: 'bottom', start: rtl ? 'right' : 'left', end: rtl ? 'left' : 'right' } as const;
+    const beside = placement === 'start' || placement === 'end';
+    return floatAt(anchorEl, surfaceEl, {
+      placement: beside || alignment === 'center' ? side[placement] : `${side[placement]}-${alignment}`,
+      gap: 6,
+    });
+  });
 
   function setOpen(v: boolean) {
     if (open === v) return;
@@ -67,6 +80,7 @@
 </script>
 
 <span
+  bind:this={anchorEl}
   class="ax-tooltip {className}"
   aria-describedby={isEnabled ? tipId : undefined}
   style:--_ax-tooltip-max-width={cssInput('--ax-tooltip-max-width', DEFAULT_TOOLTIP_OPTIONS.maxWidth, maxWidth)}
@@ -80,6 +94,7 @@
   {@render children?.()}
   {#if isEnabled}
     <span
+      bind:this={surfaceEl}
       class="ax-tooltip__surface ax-tooltip__surface--{placement} ax-tooltip__surface--align-{alignment}"
       class:ax-tooltip__surface--open={open}
       role="tooltip"
@@ -91,22 +106,14 @@
 <style>
   .ax-tooltip { position: relative; display: inline-flex; max-width: 100%; min-width: 0; font-family: var(--font-family-body); }
   .ax-tooltip__surface {
-    position: absolute; z-index: var(--_ax-z-tooltip); width: max-content; max-width: var(--_ax-tooltip-max-width); pointer-events: none;
+    position: absolute; top: 0; left: 0; z-index: var(--_ax-z-tooltip); width: max-content; max-width: min(var(--_ax-tooltip-max-width), calc(100vw - 2.5rem)); pointer-events: none;
     padding: 0.375rem 0.625rem; border-radius: var(--radius-element, 0.5rem);
     background: var(--color-background-popover); color: var(--color-text-primary);
     border: 1px solid var(--color-border); box-shadow: var(--shadow-low);
     font-size: var(--text-supporting-size, 0.8125rem); line-height: 1.4; overflow-wrap: anywhere;
-    opacity: 0; visibility: hidden; transition: opacity var(--duration-fast, 120ms) ease;
+    display: none; transition: opacity var(--duration-fast, 120ms) ease;
   }
-  .ax-tooltip__surface--open { opacity: 1; visibility: visible; }
-  .ax-tooltip__surface--above { bottom: calc(100% + 0.375rem); }
-  .ax-tooltip__surface--below { top: calc(100% + 0.375rem); }
-  .ax-tooltip__surface--above.ax-tooltip__surface--align-center,
-  .ax-tooltip__surface--below.ax-tooltip__surface--align-center { left: 50%; translate: -50% 0; }
-  .ax-tooltip__surface--above.ax-tooltip__surface--align-start,
-  .ax-tooltip__surface--below.ax-tooltip__surface--align-start { inset-inline-start: 0; }
-  .ax-tooltip__surface--above.ax-tooltip__surface--align-end,
-  .ax-tooltip__surface--below.ax-tooltip__surface--align-end { inset-inline-end: 0; }
-  .ax-tooltip__surface--start { inset-inline-end: calc(100% + 0.375rem); top: 50%; translate: 0 -50%; }
-  .ax-tooltip__surface--end { inset-inline-start: calc(100% + 0.375rem); top: 50%; translate: 0 -50%; }
+  /* Closed takes no space, so a hidden tip near the edge cannot make the page scroll sideways. */
+  .ax-tooltip__surface--open { display: block; }
+  @starting-style { .ax-tooltip__surface--open { opacity: 0; } }
 </style>

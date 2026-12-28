@@ -118,13 +118,13 @@ component), both themes, ≥44px touch targets at the default size.
 | Component | Astryx source | Notes |
 |---|---|---|
 | `IconButton` | `IconButton` | `label` = aria-label only; icon = children snippet; variants/sizes mirror Button; `elevation` for FAB use; `tooltip` -> native title (full Tooltip available) |
-| `Selector` | `Selector`/`SelectorOption` | array API (strings, option objects, dividers, sections); WAI-ARIA combobox, keyboard model, `hasClear` (value `string \| null`), `hasSearch` with live-region announcements, hidden input for `name` |
+| `Selector` | `Selector`/`SelectorOption` | array API (strings, option objects, dividers, sections); WAI-ARIA combobox, keyboard model, `hasClear` (value `string \| null`), `hasSearch` with live-region announcements, hidden input for `name`; list placed by Floating UI |
 | `CheckboxInput` | `CheckboxInput` | real checkbox, `bind:checked`, `indeterminate`, fixed 20px box |
 | `RadioList` | `RadioList`/`RadioListItem` | array API (Tabs precedent), fieldset/legend group, shared name |
 | `TextArea` | `TextArea` | TextInput anatomy + `rows`; `maxLength` = soft grapheme counter (Intl.Segmenter, never truncates), `htmlMaxLength` = native hard limit |
 | `Badge` | `Badge` | semantic variants solid, colour variants tinted; `label` string or children; string label also set as `title` |
 | `Toast` | `Toast` | single toast card, `bind:open`; info auto-hides 5000ms, error persists (spec defaults); `onDismiss`/`onHide(reason)`. The spec's ToastViewport/useToast queue is NOT ported — render/stack Toast directly |
-| `Tooltip` | `Tooltip` | hover/focus, spec delay/hideDelay + `onOpenChange`, CSS positioning (placement/alignment). Deviation: no Layer/anchor collision flipping, no `anchorRef` sibling mode |
+| `Tooltip` | `Tooltip` | hover/focus, spec delay/hideDelay + `onOpenChange`, placed by Floating UI (placement/alignment, flips and shifts to stay in the view). Deviation: no `anchorRef` sibling mode |
 | `Field` | `Field` | label/description/error wrapper; group-label mode; conventional `${inputId}-desc` / `${inputId}-error` ids |
 | `FormLayout` | `FormLayout` | vertical / horizontal / horizontal-labels (collapses <=480px per spec); per-field optionality (no context propagation) |
 

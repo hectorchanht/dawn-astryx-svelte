@@ -116,13 +116,13 @@ component 尺寸）、兩種 themes 俱備、預設尺寸下 touch targets ≥44
 | Component | Astryx 來源 | 備註 |
 |---|---|---|
 | `IconButton` | `IconButton` | `label` 只作 aria-label；icon = children snippet；variants/sizes 與 Button 一致；`elevation` 供 FAB 使用；`tooltip` -> 原生 title（另有完整的 Tooltip） |
-| `Selector` | `Selector`/`SelectorOption` | array API（字串、option objects、dividers、sections）；WAI-ARIA combobox、鍵盤模型、`hasClear`（value 為 `string \| null`）、`hasSearch` 連 live-region 讀出、為 `name` 而設的 hidden input |
+| `Selector` | `Selector`/`SelectorOption` | array API（字串、option objects、dividers、sections）；WAI-ARIA combobox、鍵盤模型、`hasClear`（value 為 `string \| null`）、`hasSearch` 連 live-region 讀出、為 `name` 而設的 hidden input；清單由 Floating UI 定位 |
 | `CheckboxInput` | `CheckboxInput` | 真正的 checkbox、`bind:checked`、`indeterminate`、固定 20px 方格 |
 | `RadioList` | `RadioList`/`RadioListItem` | array API（沿用 Tabs 先例）、fieldset/legend 群組、共用 name |
 | `TextArea` | `TextArea` | TextInput 的 anatomy + `rows`；`maxLength` = 軟性 grapheme 計數器（Intl.Segmenter，絕不截斷），`htmlMaxLength` = 原生硬性上限 |
 | `Badge` | `Badge` | 語意 variants 為實色，顏色 variants 為淡色；`label` 字串或 children；字串 label 同時設為 `title` |
 | `Toast` | `Toast` | 單一 toast card，`bind:open`；info 於 5000ms 後自動隱藏，error 持續顯示（spec 預設）；`onDismiss`/`onHide(reason)`。Spec 的 ToastViewport/useToast queue 並未移植，請直接 render／堆疊 Toast |
-| `Tooltip` | `Tooltip` | hover/focus、spec 的 delay/hideDelay + `onOpenChange`、CSS 定位（placement/alignment）。偏離之處：沒有 Layer/anchor 碰撞翻轉，沒有 `anchorRef` sibling 模式 |
+| `Tooltip` | `Tooltip` | hover/focus、spec 的 delay/hideDelay + `onOpenChange`、由 Floating UI 定位（placement/alignment，空間不足時翻轉或平移，保持在畫面內）。偏離之處：沒有 `anchorRef` sibling 模式 |
 | `Field` | `Field` | label/description/error wrapper；group-label 模式；慣用的 `${inputId}-desc` / `${inputId}-error` ids |
 | `FormLayout` | `FormLayout` | vertical / horizontal / horizontal-labels（依 spec 在 <=480px 時收合）；逐個 field 設定是否選填（不經 context 傳遞） |
 

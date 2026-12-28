@@ -14,6 +14,7 @@
 
 <script lang="ts">
   import type { HTMLButtonAttributes } from 'svelte/elements';
+  import { floatAt } from './float.js';
   import { DEFAULT_LAYER_OPTIONS, cssInput } from './options.js';
 
   // Astryx Selector (spec: Selector.doc.mjs + SelectorOption.doc.mjs).
@@ -118,6 +119,7 @@
   let triggerEl: HTMLButtonElement | undefined = $state();
   let searchEl: HTMLInputElement | undefined = $state();
   let wrapEl: HTMLDivElement | undefined = $state();
+  let popupEl: HTMLDivElement | undefined = $state();
 
   const visible = $derived.by(() => {
     if (!hasSearch || !query) return flat;
@@ -142,6 +144,10 @@
     const onDown = (e: Event) => { if (wrapEl && !e.composedPath().includes(wrapEl)) closePopup(false); };
     document.addEventListener('pointerdown', onDown, true);
     return () => document.removeEventListener('pointerdown', onDown, true);
+  });
+  // The list is as wide as the trigger, so it keeps no free space at the view's edges.
+  $effect(() => {
+    if (open && triggerEl && popupEl) return floatAt(triggerEl, popupEl, { placement: 'bottom-start', gap: 4, edge: 0 });
   });
   function select(v: string | null) {
     value = v; onchange?.(v); closePopup();
@@ -216,7 +222,7 @@
     </button>
     {#if name}<input type="hidden" {name} {form} value={value ?? ''} />{/if}
     {#if open}
-      <div class="ax-selector__popup">
+      <div class="ax-selector__popup" bind:this={popupEl}>
         {#if hasSearch}
           <input
             bind:this={searchEl}
@@ -287,7 +293,7 @@
   .ax-selector__clear:hover { background: var(--color-overlay-hover); }
   .ax-selector__chevron { flex: none; color: var(--color-icon-secondary); font-size: 0.75rem; }
   .ax-selector__popup {
-    position: absolute; inset-inline: 0; top: calc(100% + 0.25rem); z-index: var(--_ax-z-dropdown);
+    position: absolute; top: 0; left: 0; width: 100%; box-sizing: border-box; z-index: var(--_ax-z-dropdown);
     background: var(--color-background-popover); border: 1px solid var(--color-border);
     border-radius: var(--radius-container, 0.75rem); box-shadow: var(--shadow-med, var(--shadow-low));
     padding: 0.375rem; max-height: 16rem; overflow: auto;

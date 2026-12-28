@@ -96,6 +96,17 @@
     </Card>
 
     <Card>
+      <h3>Tooltip placement (Floating UI)</h3>
+      <div class="row edges">
+        {#each ['above', 'below', 'start', 'end'] as const as placement}
+          <Tooltip {placement} content="Opens {placement}, or on another side when there is no room for it">
+            <Button variant="secondary" size="sm">{placement}</Button>
+          </Tooltip>
+        {/each}
+      </div>
+    </Card>
+
+    <Card>
       <h3>Dialog</h3>
       <Button variant="primary" onclick={() => (dialogOpen = true)}>Open dialog</Button>
     </Card>
@@ -154,6 +165,9 @@
     flex-wrap: wrap;
     gap: 0.75rem;
     align-items: center;
+  }
+  .edges {
+    justify-content: space-between;
   }
   .col {
     display: flex;
